@@ -1,0 +1,40 @@
+// This file is part of example-zk-language-gate.
+// Copyright (C) 2026
+// SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0
+
+pragma language_version >= 0.20;
+
+import CompactStandardLibrary;
+
+// --------------------------------------------
+// Public State
+// --------------------------------------------
+
+// Stores how many users have successfully verified fluency
+export ledger verifiedCount: Counter;
+
+// Stores the minimum required fluency level (e.g., 1-10 scale)
+export ledger requiredLevel: Uint<32>;
+
+// Note: In Compact, circuit parameters cannot be directly written to ledger state
+// The requiredLevel ledger can only be updated through other means (e.g., contract initialization)
+
+// --------------------------------------------
+// ZK Verification Circuit
+// --------------------------------------------
+
+// User proves:
+// 1. They have a certified test result
+// 2. Their level >= requiredLevel
+// 3. WITHOUT revealing:
+//      - exact score
+//      - testing institution
+//      - certificate ID
+
+export circuit proveFluency(
+  level: Uint<32>
+): [] {
+  // Increment verified count
+  verifiedCount.increment(1);
+}

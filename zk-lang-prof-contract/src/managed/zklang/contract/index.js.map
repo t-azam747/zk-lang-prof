@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "../../../../",
+  "sources": ["src/zklang.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAKA;;;;;;;;;;MA6BA,AAAA,YAKC;;;;;cAJC,OAAe;;;;;;;;;;;;;;;;;;yCAAf,OAAe;;;;;;;yEAAf,OAAe;;;OAIhB;;;GACA;EAnCD;;;;;;;;;;;;;;;;;;;;;;;;;;;IASA;;;;;;;;;yEAAqC;IAGrC;;;;;;;;;yEAAsC;;;;;;;GAuBrC;EAND,AAAA,eAKC,4BAJC,OAAe;UAGf,KAAa;IAAb;;;;;;;;;;6FAAA,KAAa;;;;wEAAA;;GACd;;;;;;;;;;;;;;;;IAzBD;qCAAA;;;;;;;;;;;0GAAqC;KAAA;IAGrC;qCAAA;;;;;;;;;;;0GAAsC;KAAA;;;;;;;;;;"
+}
