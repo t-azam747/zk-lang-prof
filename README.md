@@ -2,6 +2,23 @@
 
 A privacy-preserving language proficiency verification dApp built on the **Midnight Network**. Users can prove they meet a required fluency level using **zero-knowledge proofs** — without revealing their exact score, testing institution, or certificate ID.
 
+## Dashboard Images
+
+### 1. Connect Wallet & Join Contract
+Enter a deployed contract address to join the ZKLang verification circuit.
+
+![Connect Wallet & Join Contract](dashboard-images/01-screenshot.png)
+
+### 2. Prove Fluency
+Enter your private fluency level and submit a zero-knowledge proof.
+
+![Prove Fluency](dashboard-images/02-screenshot.png)
+
+### 3. Verification Dashboard
+After proof submission, a real-time dashboard displays your verification results, proof receipt, privacy guarantees, and a step-by-step timeline.
+
+![Verification Dashboard](dashboard-images/03-screenshot.png)
+
 ## Architecture
 
 ```

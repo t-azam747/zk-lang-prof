@@ -9,10 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ZklangRouteImport } from './routes/zklang'
 import { Route as WalletUiRouteImport } from './routes/wallet-ui'
 import { Route as VotingRouteImport } from './routes/voting'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as IndexRouteImport } from './routes/index'
 
+const ZklangRoute = ZklangRouteImport.update({
+  id: '/zklang',
+  path: '/zklang',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WalletUiRoute = WalletUiRouteImport.update({
   id: '/wallet-ui',
   path: '/wallet-ui',
@@ -23,6 +30,11 @@ const VotingRoute = VotingRouteImport.update({
   path: '/voting',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -31,36 +43,51 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/demo': typeof DemoRoute
   '/voting': typeof VotingRoute
   '/wallet-ui': typeof WalletUiRoute
+  '/zklang': typeof ZklangRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/demo': typeof DemoRoute
   '/voting': typeof VotingRoute
   '/wallet-ui': typeof WalletUiRoute
+  '/zklang': typeof ZklangRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/demo': typeof DemoRoute
   '/voting': typeof VotingRoute
   '/wallet-ui': typeof WalletUiRoute
+  '/zklang': typeof ZklangRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/voting' | '/wallet-ui'
+  fullPaths: '/' | '/demo' | '/voting' | '/wallet-ui' | '/zklang'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/voting' | '/wallet-ui'
-  id: '__root__' | '/' | '/voting' | '/wallet-ui'
+  to: '/' | '/demo' | '/voting' | '/wallet-ui' | '/zklang'
+  id: '__root__' | '/' | '/demo' | '/voting' | '/wallet-ui' | '/zklang'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DemoRoute: typeof DemoRoute
   VotingRoute: typeof VotingRoute
   WalletUiRoute: typeof WalletUiRoute
+  ZklangRoute: typeof ZklangRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/zklang': {
+      id: '/zklang'
+      path: '/zklang'
+      fullPath: '/zklang'
+      preLoaderRoute: typeof ZklangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wallet-ui': {
       id: '/wallet-ui'
       path: '/wallet-ui'
@@ -75,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VotingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -87,8 +121,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DemoRoute: DemoRoute,
   VotingRoute: VotingRoute,
   WalletUiRoute: WalletUiRoute,
+  ZklangRoute: ZklangRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,13 +1,17 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router';
-import * as pino from "pino";
 import { ThemeProvider } from "@/components/theme-provider";
 import { MidnightMeshProvider } from "@/modules/midnight/wallet-widget/contexts/wallet";
-import { CounterAppProvider } from "@/modules/midnight/counter-sdk/contexts";
+import { CounterAppProvider } from "@/modules/midnight/voting-sdk/contexts";
 import { MainLayout } from "@/layouts/layout";
 
-export const logger = pino.pino({
-  level: "trace",
-});
+export const logger = {
+  info: console.info,
+  warn: console.warn,
+  error: console.error,
+  debug: console.debug,
+  trace: console.trace,
+  level: 'info',
+} as any;
 
 // Update this with your deployed contract address
 const contractAddress = import.meta.env.VITE_CONTRACT_ADDRESS!;
