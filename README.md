@@ -1,68 +1,147 @@
-# ZKLang - Privacy-Preserving Fluency Verification
+# ZKLang Fluency Verifier
 
-**ZKLang** is a privacy-focused smart contract built on the **Midnight Network** that allows users to verify their language fluency certifications without exposing sensitive personal data.
+A privacy-preserving language proficiency verification dApp built on the **Midnight Network**. Users can prove they meet a required fluency level using **zero-knowledge proofs** — without revealing their exact score, testing institution, or certificate ID.
 
-Using Zero-Knowledge (ZK) proofs, users can demonstrate they meet a required fluency level while keeping their exact test scores, testing institution, and certificate ID private.
+## Architecture
 
-## 🚀 What it does
+```
+midnight-starter-template/
+├── zk-lang-prof-contract/    # Compact smart contract (ZK circuits)
+├── frontend-vite-react/      # React frontend (Vite + TypeScript)
+├── counter-cli/               # CLI tool for contract deployment
+└── agents/                    # Agent configs
+```
 
-ZKLang enables a trustless verification system where:
-1.  **Users prove** they possess a certified test result.
-2.  **Users prove** their fluency level meets or exceeds a required threshold (e.g., Level 7 on a 1-10 scale).
-3.  **Privacy is preserved**: The verifier (and the public ledger) only sees a valid "Proof of Fluency" without ever accessing the underlying certificate data.
+### Smart Contract (`zk-lang-prof-contract/`)
 
-This approach prevents data leaks and allows selective disclosure of credentials.
+Written in [Compact](https://docs.midnight.network/develop/tutorial/compact-language-basics/), Midnight's ZK circuit language.
 
-## ✨ Features
+**Public Ledger State:**
+- `verifiedCount` — how many users have successfully verified fluency
+- `requiredLevel` — minimum fluency level required (1–100 scale)
 
--   **Zero-Knowledge Fluency Proofs**: Verify `level >= required_level` without revealing the exact score.
--   **Data Privacy**: Keeps the testing institution and certificate ID completely off-chain and private.
--   **Midnight Network Integration**: Leverages the Midnight blockchain for secure, private smart contract execution.
--   **Tamper-Proof Verification**: ensure that only valid, certified results are accepted.
+**Circuit:**
+- `proveFluency(level)` — proves the user's fluency level meets the threshold and increments `verifiedCount`, all without revealing the private input
 
-## 📜 Deployed Smart Contract
+### Frontend (`frontend-vite-react/`)
 
-The ZKLang smart contract is deployed on the Midnight Testnet.
+Built with React 19, Vite, TypeScript, and TailwindCSS 4.
 
--   **Contract Address**: `ae834b7cb18bc4fa122d1e0e12e25a10b1867194913a7bb0567e2433a5a578a7`
--   **Source File**: `counter-contract/src/zklang.compact`
+```
+src/
+├── components/ZkLang/         # FluencyVerifier UI component
+├── modules/midnight/
+│   ├── wallet-widget/         # Midnight wallet connector (dApp Connector API)
+│   ├── zklang-sdk/            # ZKLang contract integration layer
+│   │   ├── api/               # Contract types & join/prove functions
+│   │   ├── contexts/          # ZkLangProvider (React context)
+│   │   └── hooks/             # useZkLang hook
+│   └── voting-sdk/            # Shared provider hooks
+├── pages/                     # Route pages (home, counter, wallet-ui)
+├── routes/                    # TanStack Router config
+└── layouts/                   # App layout wrappers
+```
 
-## 🛠️ Project Structure
+**Key Modules:**
 
-This repository typically includes:
+| Module | Purpose |
+|---|---|
+| `ZkLangProvider` | Constructs all Midnight providers (wallet, proof, indexer, ZK config) and exposes `joinContract()` / `proveFluency()` via React context |
+| `FluencyVerifier` | Main UI — wallet connection, contract joining, ZK proof submission |
+| `api/index.ts` | `joinZkLangContract()` and `proveFluency()` — low-level contract interaction |
+| `common-types.ts` | TypeScript types for contract state, providers, and derived state |
 
--   `counter-contract/`: Contains the `zklang.compact` smart contract source code and build scripts.
--   `counter-cli/`: A Command Line Interface for interacting with the deployed contract (deploying, proving, verifying).
+## Prerequisites
 
-## 📦 Getting Started
+- **Node.js** ≥ 18
+- **Midnight Lace Wallet** browser extension (or compatible dApp connector)
+- A deployed ZKLang contract address (see [Deployment](#deployment))
 
-### Prerequisites
+## Setup
 
--   [Node.js](https://nodejs.org/) (v18+)
--   [Midnight Compact Tools](https://docs.midnight.network/)
+```bash
+# Install dependencies (from repo root)
+npm install
 
-### Installation
+# Copy ZK circuit keys to the frontend public folder
+cd frontend-vite-react
+npm run copy-contract-keys
+```
 
-1.  Clone the repository:
-    ```bash
-    git clone https://github.com/your-username/zklang-project.git
-    cd zklang-project
-    ```
+### Environment Variables
 
-2.  Install dependencies:
-    ```bash
-    npm install
-    ```
+Create `frontend-vite-react/.env`:
 
-3.  Compile the contract:
-    ```bash
-    npm run compile:zklang
-    ```
+```env
+VITE_CONTRACT_ADDRESS="<deployed-contract-address-hex>"
+```
 
-## 🤝 Contributing
+## Development
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+```bash
+cd frontend-vite-react
+npm run dev
+```
 
-## 📄 License
+Opens at `http://localhost:5173`. The app will:
+1. Prompt wallet connection via the Midnight dApp Connector
+2. Allow joining a deployed ZKLang contract by address
+3. Accept a private fluency level input
+4. Generate and submit a zero-knowledge proof on-chain
 
-This project is licensed under the Apache 2.0 License - see the [LICENSE](LICENSE) file for details.
+## Deployment
+
+### Deploy the Smart Contract
+
+```bash
+cd zk-lang-prof-contract
+npx ts-node src/deploy.ts
+```
+
+This compiles the Compact contract, deploys it to the Midnight testnet, and outputs the contract address.
+
+### Build the Frontend
+
+```bash
+cd frontend-vite-react
+npm run build    # Copies ZK keys + builds for production
+npm run preview  # Preview production build locally
+```
+
+## How It Works
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Wallet as Midnight Wallet
+    participant Prover as Proof Server
+    participant Chain as Midnight Network
+
+    User->>Frontend: Enter fluency level (private)
+    Frontend->>Prover: Generate ZK proof
+    Prover-->>Frontend: Unbound transaction with proof
+    Frontend->>Wallet: Balance & sign transaction
+    Wallet-->>Frontend: Finalized transaction
+    Frontend->>Chain: Submit transaction
+    Chain-->>Frontend: verifiedCount incremented
+```
+
+The user's fluency level **never leaves their device** as plaintext. The ZK proof proves the level meets the threshold without revealing the actual value.
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Smart Contract | Compact (Midnight ZK language) |
+| Frontend | React 19 + Vite + TypeScript |
+| Styling | TailwindCSS 4 |
+| Routing | TanStack Router |
+| Wallet Integration | `@midnight-ntwrk/dapp-connector-api` |
+| Contract SDK | `@midnight-ntwrk/midnight-js-contracts` |
+| Proving | `@midnight-ntwrk/midnight-js-http-client-proof-provider` |
+| State Management | React Context + `levelPrivateStateProvider` |
+
+## License
+
+Apache-2.0
