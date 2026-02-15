@@ -1,0 +1,14 @@
+{
+  "name": "midnight-starter-template-root",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev --prefix frontend-vite-react",
+    "build": "npm run build --prefix frontend-vite-react",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "workspaces": [
+    "frontend-vite-react",
+    "zk-lang-prof-contract",
+    "counter-cli"
+  ]
+}
